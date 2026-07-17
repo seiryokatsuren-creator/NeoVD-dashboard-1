@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>NeoVD 管理者パネル</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f4f6f9; color: #2d3748; margin: 0; padding: 0; display: flex; }
+        .sidebar { width: 260px; background-color: #ffffff; height: 100vh; border-right: 1px solid #e2e8f0; padding: 30px 20px; box-sizing: border-box; }
+        .sidebar h2 { font-size: 20px; color: #1a202c; font-weight: 700; margin-bottom: 30px; }
+        .menu-item { display: block; padding: 12px 15px; color: #4a5568; text-decoration: none; border-radius: 6px; font-weight: 500; margin-bottom: 8px; transition: background 0.2s; }
+        .menu-item:hover, .menu-item.active { background-color: #edf2f7; color: #2b6cb0; }
+        .main-content { flex: 1; padding: 40px; box-sizing: border-box; overflow-y: auto; height: 100vh; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; }
+        .header h1 { font-size: 24px; color: #1a202c; margin: 0; }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 25px; }
+        .card h3 { margin-top: 0; font-size: 18px; color: #2d3748; margin-bottom: 15px; border-left: 4px solid #3182ce; padding-left: 10px; }
+        .toggle-group { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #edf2f7; }
+        .toggle-group:last-child { border-bottom: none; }
+        select, button { padding: 10px 20px; border-radius: 6px; font-size: 14px; border: 1px solid #cbd5e0; }
+        button { background-color: #3182ce; color: white; border: none; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        button:hover { background-color: #2b6cb0; }
+    </style>
+</head>
+<body>
+
+    <!-- 📊 左側：Nibot風ナビゲーションサイドバー -->
+    <div class="sidebar">
+        <h2>NeoVD Panel</h2>
+        <a href="#" class="menu-item active">🛡️ セキュリティ制御</a>
+        <a href="#" class="menu-item">📦 自販機商品管理</a>
+        <a href="#" class="menu-item">🎫 チケット設定</a>
+        <a href="#" class="menu-item">✨ 実績ログ</a>
+        <a href="/" style="margin-top: 50px; color: #e53e3e;" class="menu-item">ログアウト</a>
+    </div>
+
+    <!-- 🖥️ 右側：メイン操作コンテンツ -->
+    <div class="main-content">
+        <div class="header">
+            <h1>⚙️ サーバー管理ダッシュボード</h1>
+            <span style="font-weight: 600; background: #e2e8f0; padding: 6px 12px; border-radius: 20px; font-size: 13px;">ID: {{ guild_id }}</span>
+        </div>
+
+        <!-- 🛡️ スラッシュコマンド以上の詳細セキュリティ制御機能 -->
+        <div class="card">
+            <h3>🔒 強力荒らし対策（WEBリアルタイム一括制御）</h3>
+            <form action="/api/save-settings/{{ guild_id }}" method="post">
+                <div class="toggle-group">
+                    <div>
+                        <strong style="display:block; font-size:15px;">連続連投スパム対策機能</strong>
+                        <span style="font-size:12px; color:#718096;">秒間5回以上の高速メッセージ送信を自動で検知して10分間ミュートにします。</span>
+                    </div>
+                    <select name="antispam">
+                        <option value="1" {% if security.enable_antispam == 1 %}selected{% endif %}>有効（ON）</option>
+                        <option value="0" {% if security.enable_antispam == 0 %}selected{% endif %}>無効（OFF）</option>
+                    </select>
+                </div>
+
+                <div class="toggle-group">
+                    <div>
+                        <strong style="display:block; font-size:15px;">外部リンク・Discord招待コード制限</strong>
+                        <span style="font-size:12px; color:#718096;">一般ユーザーによる外部サイトのURLや他のDiscordサーバーへの招待リンクを自動消去します。</span>
+                    </div>
+                    <select name="antilink">
+                        <option value="1" {% if security.enable_antilink == 1 %}selected{% endif %}>有効（ON）</option>
+                        <option value="0" {% if security.enable_antilink == 0 %}selected{% endif %}>無効（OFF）</option>
+                    </select>
+                </div>
+
+                <div class="toggle-group">
+                    <div>
+                        <strong style="display:block; font-size:15px;">認証なし海外不正ボット自動追放</strong>
+                        <span style="font-size:12px; color:#718096;">サーバーに新しく参加したDiscord Botを検知し、許可リストにない危険なBotを即座に自動キックします。</span>
+                    </div>
+                    <select name="antibot">
+                        <option value="1" {% if security.enable_antibot == 1 %}selected{% endif %}>有効（ON）</option>
+                        <option value="0" {% if security.enable_antibot == 0 %}selected{% endif %}>無効（OFF）</option>
+                    </select>
+                </div>
+                
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="submit">🔒 設定を保存してボットへ同期</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 🎫 チケットパネルの状況確認カード -->
+        <div class="card">
+            <h3>🎫 現在のチケット設定状況</h3>
+            <p style="font-size: 14px; margin: 5px 0;"><strong>設置中のパネルタイトル:</strong> {{ ticket.title }}</p>
+            <p style="font-size: 14px; margin: 5px 0;"><strong>説明文のプレビュー:</strong> {{ ticket.description }}</p>
+        </div>
+    </div>
+
+</body>
+</html>
